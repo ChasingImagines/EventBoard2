@@ -2,30 +2,48 @@
 
 [English](README.md)
 
-Unity için son değerini hatırlayan, tip güvenli event kanalları.
+Unity oyunları için event'ler ve ortak değerler. Bir script değişikliği duyurur, istediğiniz kadar script buna tepki verir ve hiçbiri diğerini tanımak zorunda kalmaz.
 
 ![Oyunda Damage ve Heal düğmelerine basınca can barı ve EventBoard penceresindeki kanal değeri birlikte değişiyor](Documentation~/images/demo.gif)
 
-Sistemler birbirine referans vermek yerine ortak kanal asset'leri üzerinden haberleşir. Oyuncu `Health` kanalına yazar, can barı `Health` kanalını dinler, ikisi de diğerinin varlığını bilmez. Kanal son değerini sakladığı için sonradan açılan bir menü güncel durumu kimseye sormadan okuyabilir.
+## Nedir?
 
-- **Kurulum gerektirmez.** Kanallar sıradan `ScriptableObject` referanslarıdır; registry, manager objesi veya `Resources` klasörü yoktur.
-- **Tip güvenlidir.** `Channel<int>` hem kodda hem Inspector'da yalnızca tam sayı kabul eder.
-- **Bellek ayırmaz.** Haber verme, okuma ve önbelleğe alınmış delegate ile abone olma GC üretmez.
-- **Öngörülebilirdir.** Dinleyiciler callback içinden abone olabilir, abonelikten çıkabilir ve yeniden haber verebilir; hepsi değerleri aynı sırayla görür.
-- **Kaydedilebilir.** İşaretli kanallar JSON'a yazılır ve geri yüklenir.
+Oyuncu hasar aldığında can barı, görev listesi ve müzik bunu bilmek ister. Oyuncu her birini tek tek çağırırsa hepsine bağımlı olur, birini kaldırmak diğerlerini bozar. EventBoard'da oyuncu değişikliği bir **kanaldan** duyurur, ilgilenen dinler:
+
+```csharp
+// Paket olmadan oyuncu herkesi tanır
+healthBar.Show(health);
+questLog.OnHealthChanged(health);
+music.OnHealthChanged(health);
+
+// Paketle oyuncu yalnızca kanalı tanır
+health.Raise(newHealth);
+```
+
+Bilmeniz gereken yalnızca iki şey var:
+
+- **Kanal**, `Health` gibi tek bir bilgiyi taşır ve `int` gibi bir tipi vardır. Asset olduğu için farklı sahnelerdeki ve prefab'lardaki script'ler aynı kanalı paylaşabilir. `Died` gibi değer taşımayan kanala sinyal denir.
+- **Channel Group**, `Player` gibi ilgili kanalları içeren asset'tir.
+
+Sıradan bir event'ten farklı olarak kanal **son değerini hatırlar**. Sonradan açılan bir menü güncel canı kimseye sormadan okuyabilir.
+
+Yönetici nesne ya da kayıt gerektirmez, yalnızca doğru tipte değer kabul eder, haber verirken bellek ayırmaz ve [işaretli kanalları](#kaydetme) JSON'a kaydedebilir.
 
 ## Kurulum
 
-Package Manager'da **Add package from disk…** ile `package.json` dosyasını seçin veya depoyu **Add package from git URL…** ile ekleyin.
+Package Manager'da **Add package from git URL…** seçip şunu girin:
+
+```
+https://github.com/ChasingImagines/EventBoard2.git#1.1.0
+```
 
 Unity 2022.3 ve üzeri için tanımlanmıştır. Unity 6000.3 ile test edilmiştir.
 
-## Hızlı başlangıç
+## Nasıl kullanılır?
 
-1. **Create > EventBoard 2 > Channel Group** ile bir grup oluşturun ve `Health` adında bir `int` kanalı ekleyin.
-2. Kanalı istediğiniz bileşenden referans verin. Alanın yanındaki **+** düğmesi kanalı sizin için de oluşturabilir.
+**1. Kanalı oluşturun.** **Create > EventBoard 2 > Channel Group** ile bir grup oluşturun ve `Health` adında bir `int` kanalı ekleyin.
 
-   ![Boş bir alanın + düğmesiyle Health kanalı oluşturma](Documentation~/images/create-channel.gif)
+**2. Değişikliği duyurun.**
 
 ```csharp
 using UnityEngine;
@@ -38,6 +56,8 @@ public class Player : MonoBehaviour
     public void TakeDamage(int amount) => health.Raise(health.Value - amount);
 }
 ```
+
+**3. Başka bir script'te dinleyin.**
 
 ```csharp
 using UnityEngine;
@@ -59,6 +79,14 @@ public class HealthBar : MonoBehaviour
 ```
 
 `replay: true`, callback'i güncel değerle hemen çağırır.
+
+**4. Kanalı Inspector'dan seçin**, iki bileşende de aynısını. Liste yalnızca alanın tipine uyan kanalları gösterir.
+
+![Health alanına listeden Player/Health, Died alanına arayarak Player/Died seçiliyor](Documentation~/images/select-channel.gif)
+
+Kanal henüz yoksa **+** düğmesi Inspector'dan çıkmadan oluşturur:
+
+![Boş bir alanın + düğmesiyle Health kanalı oluşturma](Documentation~/images/create-channel.gif)
 
 ## Kanallar
 
@@ -166,9 +194,18 @@ Editor script'leri `ChannelAutomation` ve `ChannelTable` sınıflarını doğrud
 - Addressables veya AssetBundle kullanıyorsanız her grubu tek bir bundle'da tutun. Kopyalanan gruplar ayrı kanallara dönüşür.
 - References, varsayılan *Force Text* asset serileştirmesini gerektirir.
 
-## EventBoard'dan geçiş
+## İlk EventBoard'dan farkları
 
-Bu, kendi namespace'i ve asset biçimi olan yeni bir pakettir. İkisi yan yana kurulabilir, otomatik geçiş aracı yoktur.
+Bu, [EventBoard](https://github.com/ChasingImagines/EventBoard) paketinin kendi namespace'i ve asset biçimiyle baştan yazılmış halidir. İkisi yan yana kurulabilir, otomatik geçiş aracı yoktur.
+
+| | EventBoard | EventBoard 2 |
+|---|---|---|
+| Kanal nedir? | Gruptaki bir kayıt, `EventKey` ile bulunur | Doğrudan referans verilen bir asset |
+| Proje kurulumu | Bütün grupları listeleyen, baştan yüklenen bir registry | Yok |
+| Kendi tipleriniz | Bir payload sınıfı | Boş bir sınıf |
+| Toplu düzenleme | – | CSV ve komut satırı |
+
+### Kodda
 
 | EventBoard | EventBoard 2 |
 |---|---|
@@ -179,6 +216,8 @@ Bu, kendi namespace'i ve asset biçimi olan yeni bir pakettir. İkisi yan yana k
 | `SetState(value)` | `SetSilently(value)` |
 | `Subscribe(owner, callback, replayLatest: true)` | `Subscribe(callback, owner, replay: true)` |
 | `EventBoard.ExportStateJson()` | `Board.ExportJson()` |
+
+### Performans
 
 Linux build, Mono, Unity 6000.3, 15 turun en iyisi, çağrı başına nanosaniye:
 

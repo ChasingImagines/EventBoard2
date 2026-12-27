@@ -2,30 +2,48 @@
 
 [Türkçe](README.tr.md)
 
-Typed event channels for Unity that remember their last value.
+Events and shared values for Unity games. One script announces a change, any number of others react, and none of them has to know the others.
 
 ![Pressing Damage and Heal in the game updates the health bar and the channel value in the EventBoard window](Documentation~/images/demo.gif)
 
-Systems talk through shared channel assets instead of referencing each other. The player raises `Health`; the health bar listens to `Health`; neither knows the other exists. Because a channel keeps its last value, a menu that opens later can read the current state without asking anyone.
+## What is it?
 
-- **No setup.** Channels are ordinary `ScriptableObject` references, so there is no registry, manager object or `Resources` folder.
-- **Type-safe.** `Channel<int>` only accepts integers, in code and in the Inspector.
-- **Allocation-free** raising, reading and subscribing with a cached delegate.
-- **Predictable.** Listeners can subscribe, unsubscribe and raise from inside a callback, and all of them see values in the same order.
-- **Saveable.** Marked channels are written to and restored from JSON.
+When the player is hurt, the health bar, the quest log and the music all want to know. If the player calls each of them, it depends on all of them, and removing one breaks the others. With EventBoard the player announces the change on a **channel**, and whoever is interested listens:
+
+```csharp
+// Without the package, the player knows everyone
+healthBar.Show(health);
+questLog.OnHealthChanged(health);
+music.OnHealthChanged(health);
+
+// With it, the player knows only the channel
+health.Raise(newHealth);
+```
+
+There are only two things to know:
+
+- A **channel** carries one kind of information, such as `Health`, and has a type, such as `int`. It is an asset, so scripts in different scenes and prefabs can share it. A channel without a value, such as `Died`, is called a signal.
+- A **Channel Group** is an asset that contains related channels, such as `Player`.
+
+Unlike a plain event, a channel **remembers its last value**. A menu that opens later can read the current health without asking anyone.
+
+It needs no manager object or registration, accepts only values of the right type, allocates no memory when raising, and can [save marked channels](#saving) to JSON.
 
 ## Installation
 
-In the Package Manager choose **Add package from disk…** and select `package.json`, or add the repository through **Add package from git URL…**.
+In the Package Manager choose **Add package from git URL…** and enter:
+
+```
+https://github.com/ChasingImagines/EventBoard2.git#1.1.0
+```
 
 Declared for Unity 2022.3 and newer. Tested with Unity 6000.3.
 
-## Quick start
+## How to use it
 
-1. Create a group with **Create > EventBoard 2 > Channel Group** and add an `int` channel named `Health`.
-2. Reference it from any component. The **+** button next to the field can also create the channel for you.
+**1. Create the channel.** Create a group with **Create > EventBoard 2 > Channel Group** and add an `int` channel named `Health`.
 
-   ![Creating a Health channel with the + button of an empty field](Documentation~/images/create-channel.gif)
+**2. Announce changes.**
 
 ```csharp
 using UnityEngine;
@@ -38,6 +56,8 @@ public class Player : MonoBehaviour
     public void TakeDamage(int amount) => health.Raise(health.Value - amount);
 }
 ```
+
+**3. Listen to them in another script.**
 
 ```csharp
 using UnityEngine;
@@ -59,6 +79,14 @@ public class HealthBar : MonoBehaviour
 ```
 
 `replay: true` calls back immediately with the current value.
+
+**4. Choose the channel in the Inspector**, the same one in both components. The list only offers channels of the type the field needs.
+
+![Choosing Player/Health for the Health field from the list and Player/Died for the Died field by searching](Documentation~/images/select-channel.gif)
+
+If the channel does not exist yet, the **+** button creates it without leaving the Inspector:
+
+![Creating a Health channel with the + button of an empty field](Documentation~/images/create-channel.gif)
 
 ## Channels
 
@@ -166,9 +194,18 @@ Editor scripts can call `ChannelAutomation` and `ChannelTable` directly. [AGENTS
 - With Addressables or AssetBundles, keep each channel group in a single bundle. Duplicated groups become separate channels.
 - References requires the default *Force Text* asset serialization.
 
-## Coming from EventBoard
+## Differences from the first EventBoard
 
-This is a new package with its own namespace and asset format. Both can be installed side by side; there is no automatic migration.
+This is a rewrite of [EventBoard](https://github.com/ChasingImagines/EventBoard) with its own namespace and asset format. Both can be installed side by side; there is no automatic migration.
+
+| | EventBoard | EventBoard 2 |
+|---|---|---|
+| A channel is | An entry in a group, found through an `EventKey` | An asset, referenced directly |
+| Project setup | A registry lists every group and is preloaded | None |
+| Your own types | A payload class | An empty class |
+| Bulk editing | – | CSV and command line |
+
+### In code
 
 | EventBoard | EventBoard 2 |
 |---|---|
@@ -179,6 +216,8 @@ This is a new package with its own namespace and asset format. Both can be insta
 | `SetState(value)` | `SetSilently(value)` |
 | `Subscribe(owner, callback, replayLatest: true)` | `Subscribe(callback, owner, replay: true)` |
 | `EventBoard.ExportStateJson()` | `Board.ExportJson()` |
+
+### Performance
 
 Linux player, Mono, Unity 6000.3, best of 15 runs, in nanoseconds per call:
 
