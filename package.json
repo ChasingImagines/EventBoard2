@@ -1,0 +1,14 @@
+{
+  "name": "com.yasin.eventboard2",
+  "version": "1.0.0",
+  "displayName": "EventBoard 2",
+  "description": "Typed event channels that remember their last value, built on plain ScriptableObject references. No registry, no string keys, no scene setup.",
+  "unity": "2022.3",
+  "license": "MIT",
+  "author": {
+    "name": "Yasin Öztürk",
+    "url": "https://github.com/ChasingImagines"
+  },
+  "keywords": ["event", "event bus", "blackboard", "scriptableobject", "architecture"],
+  "dependencies": {}
+}

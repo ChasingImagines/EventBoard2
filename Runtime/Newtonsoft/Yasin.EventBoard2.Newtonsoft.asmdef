@@ -1,0 +1,14 @@
+{
+    "name": "Yasin.EventBoard2.Newtonsoft",
+    "rootNamespace": "Yasin.EventBoard2",
+    "references": ["Yasin.EventBoard2"],
+    "autoReferenced": true,
+    "defineConstraints": ["EVENTBOARD2_NEWTONSOFT"],
+    "versionDefines": [
+        {
+            "name": "com.unity.nuget.newtonsoft-json",
+            "expression": "",
+            "define": "EVENTBOARD2_NEWTONSOFT"
+        }
+    ]
+}

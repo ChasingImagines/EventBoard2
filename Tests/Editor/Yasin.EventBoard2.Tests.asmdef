@@ -1,0 +1,23 @@
+{
+    "name": "Yasin.EventBoard2.Tests",
+    "rootNamespace": "Yasin.EventBoard2.Tests",
+    "references": [
+        "Yasin.EventBoard2",
+        "Yasin.EventBoard2.Editor",
+        "Yasin.EventBoard2.Newtonsoft",
+        "UnityEngine.TestRunner",
+        "UnityEditor.TestRunner"
+    ],
+    "includePlatforms": ["Editor"],
+    "overrideReferences": true,
+    "precompiledReferences": ["nunit.framework.dll", "Newtonsoft.Json.dll"],
+    "autoReferenced": false,
+    "defineConstraints": ["UNITY_INCLUDE_TESTS"],
+    "versionDefines": [
+        {
+            "name": "com.unity.nuget.newtonsoft-json",
+            "expression": "",
+            "define": "EVENTBOARD2_NEWTONSOFT"
+        }
+    ]
+}

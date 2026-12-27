@@ -1,0 +1,7 @@
+{
+    "name": "Yasin.EventBoard2.Editor",
+    "rootNamespace": "Yasin.EventBoard2.Editor",
+    "references": ["Yasin.EventBoard2"],
+    "includePlatforms": ["Editor"],
+    "autoReferenced": false
+}
