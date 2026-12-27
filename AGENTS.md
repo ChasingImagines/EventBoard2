@@ -22,6 +22,7 @@ unity command eventboard <command> --project-path <project>
 | `import` | `--csv` or `--file`, optional `--dry-run --folder` |
 | `assign` | `--channel --object --component --field`; the scene must be open and is not saved |
 | `references` | `--channel`; searches saved files only |
+| `listeners` | `--channel`; who is connected right now, play mode only. Use it first when an event has no effect: rows with `listening` false hold the channel but have not subscribed |
 | `raise` | `--channel --value`; play mode only |
 
 A refused command exits with 2 and says how to correct the call.
@@ -47,7 +48,7 @@ Player/Spawn,Vector2,"{""x"":0,""y"":2}",,
 
 ## Without the CLI
 
-The same operations are public Editor API in `Yasin.EventBoard2.Editor`: `ChannelAutomation.List`, `Create`, `Update`, `Rename`, `Delete`, `Assign`, `FindReferences`, `Raise`, and `ChannelTable.Export` and `Import`. Invalid input throws `ArgumentException`.
+The same operations are public Editor API in `Yasin.EventBoard2.Editor`: `ChannelAutomation.List`, `Create`, `Update`, `Rename`, `Delete`, `Assign`, `FindReferences`, `Listeners`, `Raise`, and `ChannelTable.Export` and `Import`. Invalid input throws `ArgumentException`.
 
 ## Writing game code
 

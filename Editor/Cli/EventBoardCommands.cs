@@ -108,6 +108,15 @@ namespace Yasin.EventBoard2.Editor
                     cmd.Result.WriteRecord(change);
             });
 
+        [CliGroupCommand(Group, "List who is connected to a channel in play mode, with object paths. Rows with listening=false hold the channel but have not subscribed, so check them when an event has no effect.", Effect = CommandEffect.ReadOnly)]
+        internal static ExitCode Listeners(CommandContext cmd,
+            [CliArg("channel", ChannelHelp, Required = true)] string channel) =>
+            Run(cmd, () =>
+            {
+                foreach (ChannelAutomation.ListenerSummary listener in ChannelAutomation.Listeners(channel))
+                    cmd.Result.WriteRecord(listener);
+            });
+
         [CliGroupCommand(Group, "Raise a channel in play mode, notifying its listeners.", Effect = CommandEffect.Additive)]
         internal static ExitCode Raise(CommandContext cmd,
             [CliArg("channel", ChannelHelp, Required = true)] string channel,

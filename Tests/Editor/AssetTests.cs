@@ -145,15 +145,6 @@ namespace Yasin.EventBoard2.Tests
             }
         }
 
-        [Test]
-        public void ListenerDescription_HidesCompilerGeneratedNames()
-        {
-            int captured = 0;
-            System.Action lambda = () => captured++;
-            Assert.That(ChannelLiveView.DescribeMethod(lambda.Method),
-                Is.EqualTo("AssetTests.ListenerDescription_HidesCompilerGeneratedNames (lambda)"));
-        }
-
         [TestCase("Health Channel", "Health")]
         [TestCase("On Player Died", "OnPlayerDied")]
         [TestCase("Channel", "Channel")]

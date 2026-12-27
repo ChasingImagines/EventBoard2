@@ -25,7 +25,7 @@ namespace Yasin.EventBoard2.Editor
         public static void Open()
         {
             var window = GetWindow<EventBoardWindow>("EventBoard 2");
-            window.minSize = new Vector2(480f, 300f);
+            window.minSize = new Vector2(480f, 400f);
         }
 
         private void OnEnable()
@@ -153,7 +153,9 @@ namespace Yasin.EventBoard2.Editor
             AddColumn("Channel", 200f, ChannelAssets.DisplayName);
             AddColumn("Type", 80f, channel => ChannelTypes.Label(channel.GetType()));
             AddColumn("Value", 140f, channel => channel.DescribeValue());
-            AddColumn("Listeners", 70f, channel => channel.ListenerCount.ToString());
+            AddColumn("Listeners", 70f, channel => channel.ListenerCount.ToString(),
+                // Raised, but nobody heard it.
+                channel => Application.isPlaying && channel.ListenerCount == 0 && channel.RaiseCount > 0);
             AddColumn("Raised", 60f, channel => channel.RaiseCount.ToString());
             AddColumn("Last", 70f, channel =>
                 channel.RaiseCount > 0 ? $"{Time.realtimeSinceStartup - channel.LastRaiseTime:0.0}s ago" : string.Empty);
@@ -161,13 +163,13 @@ namespace Yasin.EventBoard2.Editor
 
             _details = new ScrollView { style = { paddingLeft = 6f, paddingRight = 6f, paddingTop = 6f } };
 
-            var split = new TwoPaneSplitView(1, 140f, TwoPaneSplitViewOrientation.Vertical) { style = { flexGrow = 1f } };
+            var split = new TwoPaneSplitView(1, 220f, TwoPaneSplitViewOrientation.Vertical) { style = { flexGrow = 1f } };
             split.Add(_table);
             split.Add(_details);
             return split;
         }
 
-        private void AddColumn(string title, float width, Func<ChannelBase, string> getText)
+        private void AddColumn(string title, float width, Func<ChannelBase, string> getText, Func<ChannelBase, bool> isWarning = null)
         {
             _table.columns.Add(new Column
             {
@@ -178,6 +180,8 @@ namespace Yasin.EventBoard2.Editor
                 {
                     ChannelBase channel = _visible[index];
                     ((Label)cell).text = channel != null ? getText(channel) : string.Empty;
+                    if (isWarning != null)
+                        cell.style.color = channel != null && isWarning(channel) ? ChannelLiveView.WarningColor : new StyleColor(StyleKeyword.Null);
                 }
             });
         }

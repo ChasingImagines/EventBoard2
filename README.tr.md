@@ -126,6 +126,14 @@ Varsayılan olarak `JsonUtility` kullanılır. Dictionary, nullable veya propert
 
 ![Monitor sekmesinde girilen değer gönderilince oyundaki can barı değişiyor](Documentation~/images/monitor.gif)
 
+Bir kanalı seçince ona kimlerin bağlı olduğunu görürsünüz:
+
+![Bir kanalı seçip 50 düşmanlık grubu açma ve birine tıklayıp sahnede seçme](Documentation~/images/listeners.gif)
+
+- **Listeners**, sınıfı, metodu ve objeyi gösterir; component'ler ve ScriptableObject'ler birlikte listelenir. Klonlar `Enemy.OnAlarm ×50` gibi tek satırda toplanır, satır açılınca objeler tek tek listelenir. Objeye tıklayınca sahnede seçilir.
+- **Connected but not listening**, kanalı alanında taşıyan ama abone olmamış component ve ScriptableObject'leri gösterir, kapalı olanları belirtir. Bir event çalışmıyorsa önce buraya bakın.
+- Turuncu dinleyici sayısı, kanala kimse dinlemezken haber verildiğini gösterir.
+
 **References**, açık olmayan sahneler dahil kayıtlı sahne, prefab ve asset'leri tarar. Kanalların nerede kullanıldığını, kullanılmayanları ve silinmiş kanallara işaret eden dosyaları listeler.
 
 ![Projede arama yapıp Health kanalını kullanan sahneyi bulma](Documentation~/images/references.gif)

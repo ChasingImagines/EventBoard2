@@ -126,6 +126,14 @@ bool success = Board.ImportJson(json);
 
 ![Entering a value in the Monitor tab and raising it changes the health bar in the game](Documentation~/images/monitor.gif)
 
+Select a channel to see who is connected to it:
+
+![Selecting a channel, expanding a group of 50 enemies and clicking one to select it in the scene](Documentation~/images/listeners.gif)
+
+- **Listeners** shows the class, method and object, for components and ScriptableObjects alike. Clones share one entry such as `Enemy.OnAlarm ×50`, which expands to the individual objects. Click an object to select it.
+- **Connected but not listening** shows components and ScriptableObjects that hold the channel but have not subscribed, and whether they are disabled. When an event has no effect, look here first.
+- A listener count in orange means that the channel was raised while nobody was listening.
+
 **References** searches saved scenes, prefabs and assets, including scenes that are not open. It lists where channels are used, which are unused and which files point to deleted channels.
 
 ![Searching the project and locating a scene that uses the Health channel](Documentation~/images/references.gif)

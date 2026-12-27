@@ -37,6 +37,18 @@ namespace Yasin.EventBoard2.Editor
             public string asset;
         }
 
+        [Serializable]
+        public sealed class ListenerSummary
+        {
+            /// <summary>Class and method, such as "Enemy.OnAlarm", or only the class if it does not listen.</summary>
+            public string listener;
+            /// <summary>False for objects that hold the channel in a field but have not subscribed.</summary>
+            public bool listening;
+            public int count;
+            /// <summary>Scene and hierarchy path, or asset path, of every object in the group.</summary>
+            public List<string> objects;
+        }
+
         /// <summary>All channels whose "Group/Channel" name or description contains the search text.</summary>
         public static List<ChannelInfo> List(string search = null) => ChannelAssets.Groups
             .SelectMany(ChannelAssets.ChannelsOf)
@@ -97,6 +109,28 @@ namespace Yasin.EventBoard2.Editor
 
         /// <summary>Deletes a channel. Check <see cref="FindReferences"/> first; fields that use it become missing.</summary>
         public static void Delete(string channel) => ChannelAssets.RemoveChannel(Find(channel));
+
+        /// <summary>Who is connected to a channel in play mode: its listeners, then components and ScriptableObjects that hold it without listening.</summary>
+        public static List<ListenerSummary> Listeners(string channel)
+        {
+            ChannelBase target = Find(channel);
+            if (!Application.isPlaying)
+                throw new ArgumentException("Listeners exist only in play mode. To see which files use the channel, search its references.");
+
+            var listeners = new List<ListenerInfo>();
+            target.CopyListenersTo(listeners);
+
+            ListenerSummary Summarize(ListenerGroup group, bool listening) => new ListenerSummary
+            {
+                listener = group.Name,
+                listening = listening,
+                count = group.Owners.Count,
+                objects = group.Owners.Select(ListenerGroup.PathOf).ToList()
+            };
+            return ListenerGroup.From(listeners).Select(group => Summarize(group, true))
+                .Concat(ListenerGroup.NotListening(ChannelHolders.Of(target), listeners).Select(group => Summarize(group, false)))
+                .ToList();
+        }
 
         /// <summary>Raises a channel in play mode.</summary>
         /// <param name="value">The value as JSON; leave out for signals.</param>
